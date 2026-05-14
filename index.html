@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SYCHO2 BOT — Pair Your Device</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --green: #00ff88;
+      --green2: #00cc66;
+      --dark: #050a0e;
+      --darker: #020508;
+      --card: #0a1628;
+      --border: rgba(0,255,136,0.15);
+      --border-glow: rgba(0,255,136,0.4);
+      --text: #c8e6d4;
+      --muted: #4a7c5c;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--darker);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── GRID BACKGROUND ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,255,136,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,136,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── SCAN LINE ── */
+    body::after {
+      content: '';
+      position: fixed;
+      top: -100%;
+      left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--green), transparent);
+      animation: scan 6s linear infinite;
+      z-index: 1;
+      pointer-events: none;
+    }
+    @keyframes scan { to { top: 110%; } }
+
+    .wrapper {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px 60px;
+    }
+
+    /* ── HEADER ── */
+    header {
+      text-align: center;
+      margin-bottom: 50px;
+      animation: fadeDown 0.8s ease both;
+    }
+
+    .logo-ring {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      border: 2px solid var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      position: relative;
+      box-shadow: 0 0 30px rgba(0,255,136,0.3), inset 0 0 30px rgba(0,255,136,0.05);
+      animation: spin-ring 8s linear infinite;
+    }
+    .logo-ring::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      border-top-color: var(--green);
+      border-right-color: var(--green2);
+      animation: spin-ring 3s linear infinite;
+    }
+    @keyframes spin-ring { to { transform: rotate(360deg); } }
+
+    .logo-icon { font-size: 36px; animation: counter-spin 8s linear infinite; }
+    @keyframes counter-spin { to { transform: rotate(-360deg); } }
+
+    .bot-name {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: 6px;
+      background: linear-gradient(135deg, #00ff88, #00cc66, #00ffbb);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+      position: relative;
+    }
+    .bot-name::after {
+      content: 'SYCHO2';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #00ff88, #00cc66, #00ffbb);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: blur(12px);
+      opacity: 0.4;
+      z-index: -1;
+    }
+
+    .tagline {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--muted);
+      letter-spacing: 3px;
+      margin-top: 8px;
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 14px;
+      font-size: 0.75rem;
+      font-family: 'Share Tech Mono', monospace;
+      color: var(--green);
+    }
+    .status-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 1.5s ease infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+
+    /* ── CARD ── */
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 32px;
+      position: relative;
+      overflow: hidden;
+      animation: fadeUp 0.8s 0.2s ease both;
+      box-shadow: 0 0 60px rgba(0,255,136,0.05), 0 20px 60px rgba(0,0,0,0.5);
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--green), transparent);
+      opacity: 0.6;
+    }
+    .card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      background: radial-gradient(ellipse at top, rgba(0,255,136,0.04) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .corner { position: absolute; width: 16px; height: 16px; }
+    .corner--tl { top: 8px; left: 8px; border-top: 1px solid var(--green); border-left: 1px solid var(--green); }
+    .corner--tr { top: 8px; right: 8px; border-top: 1px solid var(--green); border-right: 1px solid var(--green); }
+    .corner--bl { bottom: 8px; left: 8px; border-bottom: 1px solid var(--green); border-left: 1px solid var(--green); }
+    .corner--br { bottom: 8px; right: 8px; border-bottom: 1px solid var(--green); border-right: 1px solid var(--green); }
+
+    .section-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--border), transparent);
+    }
+
+    /* ── INPUT ── */
+    .input-group {
+      position: relative;
+      margin-bottom: 20px;
+    }
+    .input-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+      font-family: 'Share Tech Mono', monospace;
+    }
+    .phone-wrap {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(0,255,136,0.03);
+      transition: border-color 0.3s, box-shadow 0.3s;
+      overflow: hidden;
+    }
+    .phone-wrap:focus-within {
+      border-color: var(--green2);
+      box-shadow: 0 0 20px rgba(0,255,136,0.12);
+    }
+    .phone-flag {
+      padding: 14px 16px;
+      font-size: 1.1rem;
+      border-right: 1px solid var(--border);
+      background: rgba(0,255,136,0.04);
+      white-space: nowrap;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--green);
+      letter-spacing: 1px;
+    }
+    input[type="tel"] {
+      flex: 1;
+      padding: 14px 16px;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 1rem;
+      letter-spacing: 2px;
+    }
+    input[type="tel"]::placeholder { color: rgba(255,255,255,0.2); letter-spacing: 2px; }
+
+    .hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 8px;
+      font-family: 'Share Tech Mono', monospace;
+      letter-spacing: 1px;
+    }
+
+    /* ── BUTTON ── */
+    .btn-pair {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #00cc66, #00ff88);
+      border: none;
+      border-radius: 8px;
+      color: #050a0e;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .btn-pair::before {
+      content: '';
+      position: absolute;
+      top: -50%; left: -60%;
+      width: 40%; height: 200%;
+      background: rgba(255,255,255,0.25);
+      transform: skewX(-20deg);
+      transition: left 0.5s;
+    }
+    .btn-pair:hover::before { left: 130%; }
+    .btn-pair:hover {
+      box-shadow: 0 0 30px rgba(0,255,136,0.5);
+      transform: translateY(-1px);
+    }
+    .btn-pair:active { transform: translateY(0); }
+    .btn-pair:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ── RESULT ── */
+    .result-box {
+      display: none;
+      margin-top: 24px;
+      padding: 24px;
+      background: rgba(0,255,136,0.04);
+      border: 1px solid var(--border-glow);
+      border-radius: 10px;
+      text-align: center;
+      position: relative;
+      animation: fadeUp 0.5s ease both;
+    }
+    .result-box::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--green), transparent);
+    }
+    .result-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 4px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .code-display {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(1.6rem, 6vw, 2.2rem);
+      font-weight: 900;
+      letter-spacing: 8px;
+      color: var(--green);
+      text-shadow: 0 0 30px rgba(0,255,136,0.6);
+      margin-bottom: 14px;
+      animation: code-glow 2s ease infinite;
+    }
+    @keyframes code-glow {
+      0%,100% { text-shadow: 0 0 20px rgba(0,255,136,0.5); }
+      50% { text-shadow: 0 0 40px rgba(0,255,136,0.9), 0 0 80px rgba(0,255,136,0.3); }
+    }
+    .timer-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-family: 'Share Tech Mono', monospace;
+    }
+    .timer-val { color: #ffcc00; font-weight: bold; }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 14px;
+      padding: 8px 20px;
+      border: 1px solid var(--border-glow);
+      border-radius: 6px;
+      background: transparent;
+      color: var(--green);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .copy-btn:hover { background: rgba(0,255,136,0.08); box-shadow: 0 0 15px rgba(0,255,136,0.2); }
+
+    /* ── STEPS ── */
+    .steps {
+      display: none;
+      margin-top: 20px;
+    }
+    .step {
+      display: flex;
+      gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      animation: fadeRight 0.4s ease both;
+    }
+    .step:last-child { border-bottom: none; }
+    .step-num {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      border: 1px solid var(--green2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.65rem;
+      color: var(--green);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .step-text {
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .step-text strong { color: var(--green); }
+
+    /* ── ERROR ── */
+    .error-box {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 18px;
+      border: 1px solid rgba(255,80,80,0.3);
+      border-radius: 8px;
+      background: rgba(255,0,0,0.04);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.78rem;
+      color: #ff6666;
+      letter-spacing: 1px;
+    }
+
+    /* ── LOADING ── */
+    .loader {
+      display: none;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 20px;
+    }
+    .loader span {
+      width: 6px; height: 24px;
+      background: var(--green);
+      border-radius: 3px;
+      animation: bar 1.2s ease infinite;
+    }
+    .loader span:nth-child(2) { animation-delay: 0.15s; }
+    .loader span:nth-child(3) { animation-delay: 0.3s; }
+    .loader span:nth-child(4) { animation-delay: 0.45s; }
+    @keyframes bar { 0%,100%{transform:scaleY(0.4);opacity:0.3} 50%{transform:scaleY(1);opacity:1} }
+
+    /* ── INFO STRIP ── */
+    .info-strip {
+      width: 100%;
+      max-width: 480px;
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      animation: fadeUp 0.8s 0.4s ease both;
+    }
+    .info-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 12px;
+      text-align: center;
+      transition: border-color 0.3s;
+    }
+    .info-card:hover { border-color: var(--border-glow); }
+    .info-card .ico { font-size: 1.4rem; margin-bottom: 6px; }
+    .info-card .val {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+    .info-card .lbl {
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 1px;
+      margin-top: 2px;
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 2px;
+      animation: fadeUp 0.8s 0.6s ease both;
+    }
+    footer a { color: var(--green2); text-decoration: none; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:none} }
+    @keyframes fadeUp   { from{opacity:0;transform:translateY(20px)}  to{opacity:1;transform:none} }
+    @keyframes fadeRight{ from{opacity:0;transform:translateX(-10px)} to{opacity:1;transform:none} }
+
+    /* ── MOBILE ── */
+    @media(max-width:500px){
+      .card { padding: 28px 20px; }
+      .info-strip { grid-template-columns: repeat(3,1fr); }
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-ring">
+      <span class="logo-icon">⚡</span>
+    </div>
+    <h1 class="bot-name">SYCHO2</h1>
+    <p class="tagline">WHATSAPP MD BOT — PAIRING PORTAL</p>
+    <div class="status-bar">
+      <span class="status-dot"></span>
+      SERVER ONLINE &nbsp;|&nbsp; BAILEYS v6 &nbsp;|&nbsp; MULTI-DEVICE
+    </div>
+  </header>
+
+  <!-- MAIN CARD -->
+  <div class="card">
+    <div class="corner corner--tl"></div>
+    <div class="corner corner--tr"></div>
+    <div class="corner corner--bl"></div>
+    <div class="corner corner--br"></div>
+
+    <div class="section-label">DEVICE PAIRING</div>
+
+    <div class="input-group">
+      <div class="input-label">WHATSAPP NUMBER</div>
+      <div class="phone-wrap">
+        <span class="phone-flag">🌐 +</span>
+        <input type="tel" id="phoneInput"
+          placeholder="919876543210"
+          maxlength="15"
+          autocomplete="off"
+          inputmode="numeric"/>
+      </div>
+      <div class="hint">⚠ Country code include karo &nbsp;|&nbsp; Example: 919876543210</div>
+    </div>
+
+    <button class="btn-pair" id="pairBtn" onclick="requestPair()">
+      ⚡ GENERATE PAIRING CODE
+    </button>
+
+    <!-- LOADER -->
+    <div class="loader" id="loader">
+      <span></span><span></span><span></span><span></span>
+    </div>
+
+    <!-- ERROR -->
+    <div class="error-box" id="errorBox"></div>
+
+    <!-- RESULT -->
+    <div class="result-box" id="resultBox">
+      <div class="result-label">YOUR PAIRING CODE</div>
+      <div class="code-display" id="codeDisplay">----</div>
+      <div class="timer-wrap">
+        ⏱ EXPIRES IN &nbsp;<span class="timer-val" id="timerVal">60</span>s
+      </div>
+      <button class="copy-btn" onclick="copyCode()">
+        📋 COPY CODE
+      </button>
+    </div>
+
+    <!-- STEPS -->
+    <div class="steps" id="stepsBox">
+      <div class="section-label" style="margin-top:20px;margin-bottom:8px">HOW TO PAIR</div>
+      <div class="step" style="animation-delay:0.0s">
+        <div class="step-num">01</div>
+        <div class="step-text">Apne phone mein <strong>WhatsApp</strong> kholo</div>
+      </div>
+      <div class="step" style="animation-delay:0.1s">
+        <div class="step-num">02</div>
+        <div class="step-text"><strong>Settings → Linked Devices</strong> mein jao</div>
+      </div>
+      <div class="step" style="animation-delay:0.2s">
+        <div class="step-num">03</div>
+        <div class="step-text"><strong>"Link a Device"</strong> pe tap karo</div>
+      </div>
+      <div class="step" style="animation-delay:0.3s">
+        <div class="step-num">04</div>
+        <div class="step-text"><strong>"Link with Phone Number"</strong> select karo</div>
+      </div>
+      <div class="step" style="animation-delay:0.4s">
+        <div class="step-num">05</div>
+        <div class="step-text">Upar diya hua <strong>Pairing Code</strong> enter karo ✅</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFO STRIP -->
+  <div class="info-strip">
+    <div class="info-card">
+      <div class="ico">⚡</div>
+      <div class="val">BAILEYS</div>
+      <div class="lbl">ENGINE</div>
+    </div>
+    <div class="info-card">
+      <div class="ico">🔐</div>
+      <div class="val">SECURE</div>
+      <div class="lbl">CONNECTION</div>
+    </div>
+    <div class="info-card">
+      <div class="ico">🌐</div>
+      <div class="val">MD BOT</div>
+      <div class="lbl">MULTI-DEVICE</div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2025 SYCHO2 BOT &nbsp;|&nbsp; MADE BY <a href="#">AYAN CODEX</a></p>
+    <p style="margin-top:6px;opacity:0.5">DEPLOYED ON VERCEL &nbsp;·&nbsp; BOT RUNS ON PTERODACTYL</p>
+  </footer>
+
+</div>
+
+<script>
+  // ──────────────────────────────────────────────────────
+  // CONFIGURATION
+  // Yahan apne Pterodactyl server ka URL daalo
+  // Jab bot run ho raha ho, wahan se pairing code aayega
+  // ──────────────────────────────────────────────────────
+  const BOT_SERVER_URL = 'https://panel.dgxeon.bar:9009'; 
+  // Example: 'https://mybot.railway.app'
+  // Is URL pe /pair endpoint hona chahiye jo pairing code return kare
+
+  let timerInterval = null;
+  let currentCode = '';
+
+  async function requestPair() {
+    const phone = document.getElementById('phoneInput').value.trim().replace(/\D/g, '');
+
+    // Validation
+    if (!phone || phone.length < 10 || phone.length > 15) {
+      showError('❌ Valid phone number daalo (with country code) — Example: 919876543210');
+      return;
+    }
+
+    // UI Reset
+    hideAll();
+    document.getElementById('pairBtn').disabled = true;
+    document.getElementById('loader').style.display = 'flex';
+    showError(''); // clear error
+
+    try {
+      // ── API CALL ──
+      // Yeh aapke bot server ko request bhejta hai
+      // Bot server Baileys se pairing code generate karta hai
+      const response = await fetch(`${BOT_SERVER_URL}/pair?phone=${phone}`, {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(30000)
+      });
+
+      if (!response.ok) {
+        throw new Error(`Server error: ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      if (!data || !data.code) {
+        throw new Error('Pairing code nahi mila. Bot server check karo.');
+      }
+
+      showCode(data.code);
+
+    } catch (err) {
+      document.getElementById('loader').style.display = 'none';
+      document.getElementById('pairBtn').disabled = false;
+
+      let msg = '❌ Error: ' + (err.message || 'Server se connect nahi ho saka');
+      if (err.name === 'TimeoutError' || err.name === 'AbortError') {
+        msg = '❌ Timeout: Bot server respond nahi kar raha. Pterodactyl panel check karo.';
+      }
+      showError(msg);
+    }
+  }
+
+  function showCode(code) {
+    currentCode = code;
+    document.getElementById('loader').style.display = 'none';
+    document.getElementById('pairBtn').disabled = false;
+
+    const resultBox = document.getElementById('resultBox');
+    const stepsBox = document.getElementById('stepsBox');
+    const codeDisplay = document.getElementById('codeDisplay');
+
+    codeDisplay.textContent = code;
+    resultBox.style.display = 'block';
+    stepsBox.style.display = 'block';
+
+    // Timer — 60 seconds countdown
+    let timeLeft = 60;
+    document.getElementById('timerVal').textContent = timeLeft;
+    clearInterval(timerInterval);
+
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      document.getElementById('timerVal').textContent = timeLeft;
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        document.getElementById('timerVal').textContent = 'EXPIRED';
+        codeDisplay.style.color = '#ff6666';
+      }
+    }, 1000);
+  }
+
+  function copyCode() {
+    if (!currentCode) return;
+    navigator.clipboard.writeText(currentCode).then(() => {
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = '✅ COPIED!';
+      setTimeout(() => btn.innerHTML = '📋 COPY CODE', 2000);
+    });
+  }
+
+  function hideAll() {
+    document.getElementById('resultBox').style.display = 'none';
+    document.getElementById('stepsBox').style.display = 'none';
+    document.getElementById('errorBox').style.display = 'none';
+    clearInterval(timerInterval);
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('errorBox');
+    if (!msg) { el.style.display = 'none'; return; }
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  // Enter key support
+  document.getElementById('phoneInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') requestPair();
+  });
+</script>
+</body>
+</html>
